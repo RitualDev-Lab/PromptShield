@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://ritualdev-lab.github.io/PromptShield/sitemap.xml
+# Canonical Product Page: https://ritualdev.in/promptshield/
+# LLMs-Txt: https://ritualdev-lab.github.io/PromptShield/llms.txt
+# LLMs-Full-Txt: https://ritualdev-lab.github.io/PromptShield/llms-full.txt
+# LLMs-Small-Txt: https://ritualdev-lab.github.io/PromptShield/llms-small.txt

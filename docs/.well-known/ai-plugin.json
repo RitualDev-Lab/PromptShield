@@ -1,0 +1,11 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "PromptShield",
+  "name_for_model": "promptshield",
+  "description_for_human": "Manifest V3 AI Data Loss Prevention extension & CLI stopping secret leaks into LLM web chats.",
+  "description_for_model": "Scan prompts locally in under 4ms for API keys, credentials, and PII before sending to ChatGPT, Claude, or Gemini.",
+  "auth": { "type": "none" },
+  "logo_url": "https://ritualdev.in/og-image.png",
+  "contact_email": "security@ritualdev.in",
+  "legal_info_url": "https://ritualdev.in/terms/"
+}

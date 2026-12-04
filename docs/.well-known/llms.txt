@@ -1,0 +1,7 @@
+# PromptShield
+> In-browser AI Data Loss Prevention (DLP) & Prompt Firewall
+Canonical: https://ritualdev.in/promptshield/
+Docs: https://ritualdev-lab.github.io/PromptShield/
+Full: https://ritualdev-lab.github.io/PromptShield/llms-full.txt
+Compact: https://ritualdev-lab.github.io/PromptShield/llms-small.txt
+Repository: https://github.com/RitualDev-Lab/PromptShield

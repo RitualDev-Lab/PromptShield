@@ -8,11 +8,11 @@
 [![Python SDK](https://img.shields.io/badge/Python-3.8+-blue?logo=python)](https://github.com/RitualDev-Lab/PromptShield/releases)
 [![NPM Package](https://img.shields.io/badge/NPM-@ritualdev-lab/promptshield-red?logo=npm)](https://github.com/RitualDev-Lab/PromptShield/releases)
 [![License](https://img.shields.io/badge/License-Proprietary%20/%20Community-orange)](./LICENSE)
-[![Zero VPS Cost](https://img.shields.io/badge/Cloud_Cost-$0.00/mo-success)](https://ritualdev.in/promptshield)
+[![Zero VPS Cost](https://img.shields.io/badge/Cloud_Cost-$0.00/mo-success)](https://ritualdev.in/promptshield/)
 
 **PromptShield** is an enterprise-grade, in-browser Data Loss Prevention (DLP) and Prompt Firewall extension (Manifest V3) that stops source code secrets, customer PII, project codenames, and API credentials from leaking into AI tools (**ChatGPT, Claude, Gemini, DeepSeek, Copilot, Perplexity, HuggingFace Chat, and Le Chat**).
 
-[Get Extension](https://github.com/RitualDev-Lab/PromptShield/releases/latest) • [Python SDK](#-python-sdk-quickstart) • [Architecture](#-architecture) • [Enterprise Fleet](#-enterprise-fleet-features) • [Documentation](./docs)
+[Get Extension](https://github.com/RitualDev-Lab/PromptShield/releases/latest) • [Python SDK](#2-python-sdk-pip-install-promptshield-defense) • [Architecture](#-architecture) • [Enterprise Fleet](#-enterprise-fleet-features-50k250k-acv-capabilities) • [Live Playground](https://ritualdev.in/promptshield/)
 
 </div>
 
@@ -89,7 +89,7 @@ flowchart TD
 ## 🚀 Quickstart
 
 ### 1. Chrome / Brave / Edge Extension
-1. Download `promptshield-v0.1.0.zip` from [Latest Releases](https://github.com/RitualDev-Lab/PromptShield/releases/latest).
+1. Download `promptshield-v0.1.2.zip` from [Latest Releases](https://github.com/RitualDev-Lab/PromptShield/releases/latest).
 2. Unzip into a local directory.
 3. Open `chrome://extensions/` (or `edge://extensions/`), enable **Developer mode**.
 4. Click **Load unpacked** and select the folder. PromptShield will automatically protect your AI sessions.
@@ -146,9 +146,18 @@ if (result.hasViolations) {
 * **Inspection Latency**: < 4.0 ms on 5,000+ character code snippets.
 * **Memory Footprint**: < 18 MB resident memory.
 * **Infrastructure Cost**: **$0.00 / month** ($0 VPS, $0 cloud compute overhead).
-* **Test Verification**: **77 / 77 passing tests** across Node 20, 22, 24 and Python 3.8+.
+* **Multi-Runtime Coverage**: Manifest V3 browser extension, Node.js CLI (`@ritualdev-lab/promptshield`), and Python SDK (`promptshield-defense` for Python 3.8+).
 
 ---
+
+## ❓ Frequently Asked Questions
+
+- **Does PromptShield send my prompts or code to an external server?**
+  No. PromptShield inspects text locally inside the browser or CLI runtime using regex DFAs, Shannon entropy scoring, and Luhn/Verhoeff PII validators. Prompts never leave your device unless you configure optional enterprise SIEM/fleet relays.
+- **Which AI chat tools are protected?**
+  ChatGPT, Claude (`claude.ai`), Google Gemini, DeepSeek, Microsoft Copilot, Perplexity, HuggingFace Chat, and Mistral Le Chat.
+- **What are the official package identifiers?**
+  npm / Node.js CLI: `@ritualdev-lab/promptshield` · Python SDK: `promptshield-defense`.
 
 ---
 

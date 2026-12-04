@@ -1,0 +1,23 @@
+# PromptShield
+> In-browser AI Data Loss Prevention (DLP) and Prompt Firewall extension (Manifest V3) preventing secret, credential & PII leaks into ChatGPT, Claude, and Gemini.
+
+Maintained by RitualDev Lab (https://ritualdev.in/).
+
+## Canonical Endpoints
+- Live Playground & Product Page: https://ritualdev.in/promptshield/
+- Docs Portal: https://ritualdev-lab.github.io/PromptShield/
+- Full Reference: https://ritualdev-lab.github.io/PromptShield/llms-full.txt
+- Repository: https://github.com/RitualDev-Lab/PromptShield
+- Official Packages: `@ritualdev-lab/promptshield` (npm) · `promptshield-defense` (PyPI)
+
+## Core Capabilities
+- **Low-Latency Client-Side Evaluation (< 4 ms)**: Inspects prompt text locally on CPU via regex DFAs, Shannon entropy scoring (`H > 4.5`), and Luhn/Verhoeff PII validation.
+- **Zero Cloud Leakage**: 100% client-side offline evaluation by default; plaintext prompts stay on the workstation.
+- **Sensitive Entity Detection**: Detects AWS keys, Stripe `sk_live_` keys, GitHub PATs, private SSH/RSA keys, database URIs, JWTs, and HIPAA/GDPR PII.
+- **Deterministic Surrogate Redaction**: Replaces detected tokens in-flight before LLM submission.
+
+## Quickstart
+```bash
+npx @ritualdev-lab/promptshield scan "check this key sk_live_demo"
+pip install promptshield-defense
+```

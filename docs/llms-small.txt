@@ -1,0 +1,5 @@
+# PromptShield (Compact)
+> Manifest V3 Browser AI DLP & Prompt Firewall (`@ritualdev-lab/promptshield` · `promptshield-defense`).
+Canonical: https://ritualdev.in/promptshield/ | Docs: https://ritualdev-lab.github.io/PromptShield/
+Latency: <4ms local inspection | Supported: ChatGPT, Claude, Gemini, DeepSeek, Copilot, Perplexity.
+Full Reference: https://ritualdev-lab.github.io/PromptShield/llms-full.txt

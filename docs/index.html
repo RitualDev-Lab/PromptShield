@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptShield — In-Browser AI Data Loss Prevention &amp; Prompt Firewall</title>
+  <meta name="description" content="Enterprise Manifest V3 browser DLP extension and CLI stopping API keys, source code secrets, and PII from leaking into ChatGPT, Claude, Gemini, and DeepSeek in under 4ms." />
+  <meta name="keywords" content="PromptShield, AI DLP, prompt firewall, browser security extension, prevent ChatGPT secret leak, Claude DLP, Shannon entropy, RitualDev" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <link rel="canonical" href="https://ritualdev.in/promptshield/" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="alternate" type="text/plain" href="llms.txt" title="PromptShield LLMs.txt" />
+  <link rel="alternate" type="text/plain" href="llms-full.txt" title="PromptShield Full LLMs Reference" />
+  <link rel="alternate" type="text/plain" href="llms-small.txt" title="PromptShield Compact Reference" />
+  <link rel="alternate" type="text/plain" href=".well-known/llms.txt" title="RFC LLMs.txt" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ritualdev.in/promptshield/" />
+  <meta property="og:title" content="PromptShield — In-Browser AI DLP &amp; Prompt Firewall" />
+  <meta property="og:description" content="Local-first Manifest V3 DLP stopping secrets and PII before they enter LLM chats (<4ms latency, $0 cloud cost)." />
+  <meta property="og:image" content="https://ritualdev.in/og-image.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PromptShield — In-Browser AI DLP &amp; Prompt Firewall" />
+  <meta name="twitter:description" content="Stop API keys and PII from leaking into ChatGPT, Claude, Gemini, and DeepSeek." />
+  <meta name="twitter:image" content="https://ritualdev.in/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "PromptShield",
+        "url": "https://ritualdev.in/promptshield/",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Chrome, Edge, Brave, Linux, macOS, Windows",
+        "codeRepository": "https://github.com/RitualDev-Lab/PromptShield",
+        "description": "In-browser AI Data Loss Prevention (DLP) Manifest V3 extension and CLI inspecting prompts locally in under 4ms.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": {
+          "@type": "Organization",
+          "name": "RitualDev Lab",
+          "url": "https://ritualdev.in/",
+          "sameAs": [
+            "https://github.com/RitualDev-Lab/PromptShield",
+            "https://pypi.org/project/promptshield-defense/"
+          ]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does PromptShield send prompts or secrets to an external server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. PromptShield inspects prompt text locally inside the browser or CLI runtime using regex DFAs, Shannon entropy scoring, and Luhn/Verhoeff PII validators."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which AI platforms does PromptShield protect?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ChatGPT, Anthropic Claude, Google Gemini, DeepSeek, Microsoft Copilot, Perplexity, HuggingFace Chat, and Mistral Le Chat."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What are the official package names for PromptShield?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Node.js CLI & SDK: @ritualdev-lab/promptshield. Python SDK: promptshield-defense."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body style="font-family: system-ui, sans-serif; background: #07090e; color: #e2e8f0; max-width: 820px; margin: 3rem auto; padding: 0 1.5rem; line-height: 1.65;">
+  <h1>PromptShield — Enterprise In-Browser AI Data Loss Prevention</h1>
+  <p>Stop source code secrets, API credentials, and customer PII from leaking into ChatGPT, Claude, Gemini, and DeepSeek in &lt; 4 ms locally.</p>
+  <p><a href="https://ritualdev.in/promptshield/" style="color: #38bdf8;">Open Interactive Playground &amp; Product Portal &rarr;</a> | <a href="https://github.com/RitualDev-Lab/PromptShield" style="color: #38bdf8;">GitHub Repository</a></p>
+  <h2>Frequently Asked Questions</h2>
+  <h3>Does PromptShield send prompts or secrets to an external server?</h3>
+  <p>No. PromptShield inspects prompt text locally inside the browser or CLI runtime using regex DFAs, Shannon entropy scoring, and Luhn/Verhoeff PII validators.</p>
+  <h3>Which AI platforms does PromptShield protect?</h3>
+  <p>ChatGPT, Anthropic Claude, Google Gemini, DeepSeek, Microsoft Copilot, Perplexity, HuggingFace Chat, and Mistral Le Chat.</p>
+  <h3>What are the official package names for PromptShield?</h3>
+  <p>Node.js CLI &amp; SDK: <code>@ritualdev-lab/promptshield</code>. Python SDK: <code>promptshield-defense</code>.</p>
+</body>
+</html>

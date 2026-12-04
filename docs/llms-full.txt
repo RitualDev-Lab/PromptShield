@@ -1,0 +1,19 @@
+# PromptShield — Complete Technical Reference & AI Agent Guide
+Canonical Product Page: https://ritualdev.in/promptshield/
+Docs Mirror: https://ritualdev-lab.github.io/PromptShield/
+Repository: https://github.com/RitualDev-Lab/PromptShield
+Packages: `@ritualdev-lab/promptshield` (npm CLI/SDK) · `promptshield-defense` (PyPI)
+
+## Protected Platforms
+ChatGPT (`chatgpt.com`, `chat.openai.com`), Anthropic Claude (`claude.ai`), Google Gemini (`gemini.google.com`), DeepSeek (`chat.deepseek.com`), Microsoft Copilot, Perplexity, HuggingFace Chat, and Mistral Le Chat.
+
+## Detection Layers
+1. **Regex DFA Signatures**: 60+ credential patterns (AWS, OpenAI, Anthropic, GitHub, Stripe, DB URIs, PEM keys).
+2. **Shannon Entropy Scanner**: Flags high-entropy tokens (`H >= 4.5`) catching obfuscated or custom API keys.
+3. **Algorithmic PII Validators**: Luhn / Verhoeff checks for payment cards and national identifiers.
+4. **Surrogate Masking Engine**: Replaces sensitive values locally before outbound browser or API calls.
+
+## Frequently Asked Questions
+- **Does PromptShield require a backend VPS?** No (`$0/mo` workstation-local execution).
+- **How latency-intensive is scanning?** Under `4 ms` on 5,000+ char prompts.
+- **How do teams integrate PromptShield in Python CI pipelines?** Install `promptshield-defense` (`pip install promptshield-defense`) or use `RitualDev-Lab/PromptShield` GitHub Action.
