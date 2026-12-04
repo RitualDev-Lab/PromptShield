@@ -45,43 +45,60 @@ runs:
         INPUT_FAIL: ${{ inputs.fail_on_violation }}
       run: |
         echo "🛡️ Executing PromptShield AI DLP & Secret Firewall Gate..."
-        pip install --quiet promptshield-defense || npm install -g --silent @ritualdev-lab/promptshield
-
-        python -c "
+        if python3 -m pip install --quiet promptshield-defense 2>/dev/null || pip install --quiet promptshield-defense 2>/dev/null; then
+          PYTHON_BIN="python3"
+          command -v python3 >/dev/null 2>&1 || PYTHON_BIN="python"
+          "$PYTHON_BIN" - <<'PYEOF'
         import os, sys
         from promptshield import PromptFirewall
 
-        firewall = PromptFirewall(mode=os.environ.get('INPUT_MODE', 'BLOCK'))
-        scan_dir = os.environ.get('INPUT_SCAN_PATH', '.')
+        mode = os.environ.get('INPUT_MODE', 'BLOCK').upper()
+        entropy = float(os.environ.get('INPUT_ENTROPY', '4.5'))
+        firewall = PromptFirewall(mode=mode, entropy_threshold=entropy)
+        scan_path = os.environ.get('INPUT_SCAN_PATH', '.')
+        fail_on_violation = os.environ.get('INPUT_FAIL', 'true').lower() == 'true'
         violations = 0
 
-        for root, _, files in os.walk(scan_dir):
-            if any(p in root for p in ['.git', 'node_modules', '__pycache__', '.venv', 'dist', 'build']):
-                continue
-            for file in files:
-                if file.endswith(('.py', '.js', '.ts', '.env', '.json', '.md', '.txt', '.yml', '.yaml')):
-                    fp = os.path.join(root, file)
-                    try:
-                        with open(fp, 'r', encoding='utf-8', errors='ignore') as f:
-                            content = f.read(500000)
-                            res = firewall.inspect(content)
-                            if not res['allowed']:
-                                for v in res['violations']:
-                                    print(f'::error file={fp}::[PromptShield] Leaked secret detected: {v[\"rule_name\"]} ({v[\"severity\"]})')
-                                    violations += 1
-                    except Exception:
-                        pass
+        def inspect_file(fp):
+            global violations
+            try:
+                with open(fp, 'r', encoding='utf-8', errors='ignore') as f:
+                    content = f.read(500000)
+                res = firewall.inspect(content)
+                if res.has_violations:
+                    level = 'warning' if mode == 'AUDIT' else 'error'
+                    for v in res['violations']:
+                        print(f"::{level} file={fp}::[PromptShield] Leaked secret detected: {v['rule_name']} ({v['severity']})")
+                        violations += 1
+            except Exception:
+                pass
 
-        if violations > 0:
-            with open(os.environ['GITHUB_OUTPUT'], 'a') as gh_out:
+        if os.path.isfile(scan_path):
+            inspect_file(scan_path)
+        else:
+            for root, _, files in os.walk(scan_path):
+                if any(p in root for p in ['.git', 'node_modules', '__pycache__', '.venv', 'dist', 'dist-sdk', 'release', 'build']):
+                    continue
+                for file in files:
+                    if file.endswith(('.py', '.js', '.ts', '.env', '.json', '.md', '.txt', '.yml', '.yaml', '.sql', '.sh')) or file == '.env':
+                        inspect_file(os.path.join(root, file))
+
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as gh_out:
+            if violations > 0:
                 gh_out.write('status=violations_detected\n')
                 gh_out.write(f'violations_count={violations}\n')
-            if os.environ.get('INPUT_FAIL', 'true').lower() == 'true':
-                print(f'🛑 PromptShield blocked build with {violations} leaked secret(s)!')
-                sys.exit(1)
-        else:
-            with open(os.environ['GITHUB_OUTPUT'], 'a') as gh_out:
+            else:
                 gh_out.write('status=clean\n')
                 gh_out.write('violations_count=0\n')
-            print('✅ PromptShield: Zero secrets or credentials detected.')
-        "
+
+        if violations > 0 and mode != 'AUDIT' and fail_on_violation:
+            print(f"🛑 PromptShield blocked build with {violations} leaked secret(s)!")
+            sys.exit(1)
+        elif violations > 0:
+            print(f"⚠️ PromptShield AUDIT detected {violations} secret/credential finding(s).")
+        else:
+            print("✅ PromptShield: Zero secrets or credentials detected.")
+        PYEOF
+        else
+          npx --yes @ritualdev-lab/promptshield scan "$INPUT_SCAN_PATH"
+        fi
