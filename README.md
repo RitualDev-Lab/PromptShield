@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 # 🛡️ PromptShield
 ### Enterprise In-Browser AI Data Loss Prevention & Prompt Firewall
@@ -12,7 +12,9 @@
 
 **PromptShield** is an enterprise-grade, in-browser Data Loss Prevention (DLP) and Prompt Firewall extension (Manifest V3) that stops source code secrets, customer PII, project codenames, and API credentials from leaking into AI tools (**ChatGPT, Claude, Gemini, DeepSeek, Copilot, Perplexity, HuggingFace Chat, and Le Chat**).
 
-[Get Extension](https://github.com/RitualDev-Lab/PromptShield/releases/latest) • [Python SDK](#2-python-sdk-pip-install-promptshield-defense) • [Architecture](#-architecture) • [Enterprise Fleet](#-enterprise-fleet-features-50k250k-acv-capabilities) • [Live Playground](https://ritualdev.in/promptshield/)
+> **Repository Scope**: This repository contains the public **Node.js CLI** ([`bin/promptshield.js`](./bin/promptshield.js)), **TypeScript & Python examples** ([`examples/sanitize-prompt.ts`](./examples/sanitize-prompt.ts), [`examples/langchain_firewall.py`](./examples/langchain_firewall.py)), and **GitHub Action** ([`action.yml`](./action.yml)). The private enterprise fleet policy server, Windows ADMX/GPO templates, and SIEM forwarder live in [`PromptShield-Core`](#-enterprise-commercial-edition--promptshield-core).
+
+[Get Extension](https://github.com/RitualDev-Lab/PromptShield/releases/latest) • [CLI & TypeScript Quickstart](./examples/sanitize-prompt.ts) • [Python SDK](#2-python-sdk-pip-install-promptshield-defense) • [Architecture](#-architecture) • [Enterprise Fleet](#-enterprise-fleet-features-50k250k-acv-capabilities) • [Live Playground](https://ritualdev.in/promptshield/)
 
 </div>
 
