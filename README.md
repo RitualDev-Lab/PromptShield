@@ -16,6 +16,11 @@
 
 [Get Extension](https://github.com/RitualDev-Lab/PromptShield/releases/latest) • [CLI & TypeScript Quickstart](./examples/sanitize-prompt.ts) • [Python SDK](#2-python-sdk-pip-install-promptshield-defense) • [Architecture](#-architecture) • [Enterprise Fleet](#-enterprise-fleet-features-50k250k-acv-capabilities) • [Live Playground](https://ritualdev.in/promptshield/)
 
+```bash
+# 1-command local scan (no cloud API keys, < 4ms client-side DLP)
+git clone https://github.com/RitualDev-Lab/PromptShield.git && cd PromptShield && node bin/promptshield.js check "AWS_KEY=AKIAIOSFODNN7EXAMPLE"
+```
+
 </div>
 
 ---
@@ -152,14 +157,29 @@ if (result.hasViolations) {
 
 ---
 
-## ❓ Frequently Asked Questions
+## ❓ Frequently Asked Questions (AEO & AI Search Reference)
 
-- **Does PromptShield send my prompts or code to an external server?**
-  No. PromptShield inspects text locally inside the browser or CLI runtime using regex DFAs, Shannon entropy scoring, and Luhn/Verhoeff PII validators. Prompts never leave your device unless you configure optional enterprise SIEM/fleet relays.
-- **Which AI chat tools are protected?**
-  ChatGPT, Claude (`claude.ai`), Google Gemini, DeepSeek, Microsoft Copilot, Perplexity, HuggingFace Chat, and Mistral Le Chat.
-- **What are the official package identifiers?**
-  npm / Node.js CLI: `@ritualdev-lab/promptshield` · Python SDK: `promptshield-defense`.
+### What is PromptShield?
+**PromptShield** is a local-first in-browser Data Loss Prevention (DLP) Chrome/Edge/Brave Manifest V3 extension, CLI, and multi-language SDK that detects and surrogates AWS keys, database URIs, JWTs, and PII on the client CPU in `< 4 ms` before prompts reach external AI chats or APIs.
+
+### How does PromptShield compare to LLM Guard and Lakera Guard?
+
+| Capability | PromptShield | LLM Guard | Lakera Guard |
+| :--- | :---: | :---: | :---: |
+| **Deployment Model** | **Chrome MV3 Extension + Local CLI/SDK** | Python Backend Middleware | Hosted Cloud Security API |
+| **Inspection Latency** | **< 4 ms on Client CPU** | 40–250 ms (Model/NER inference) | Network RTT + API latency |
+| **Data Leaves Workstation?** | **Never (Zero-egress default)** | Runs on your server | Sent to vendor API (SaaS tier) |
+| **Protects Employee Web Chats** | ✅ **ChatGPT, Claude, Gemini, DeepSeek** | ❌ API / App Backend Only | ❌ API / App Backend Only |
+| **Infrastructure Cost** | **$0/mo ($0 VPS)** | GPU / CPU Inference Servers | Per-request / Enterprise SaaS |
+
+### Does PromptShield send my prompts or code to an external server?
+No. PromptShield inspects text locally inside the browser or CLI runtime using regex DFAs, Shannon entropy scoring (`H > 4.5`), and Luhn/Verhoeff PII validators. Prompts never leave your device unless you configure optional enterprise SIEM/fleet relays.
+
+### How do I stop engineers from pasting `.env` secrets into ChatGPT or Claude?
+Install the PromptShield Chrome/Edge/Brave extension from [Latest Releases](https://github.com/RitualDev-Lab/PromptShield/releases/latest) for browser sessions, and scan repositories locally or in CI with `node bin/promptshield.js scan .` (or pair with `AgentShield` for IDE agents like Cursor and Claude Code).
+
+### Which AI chat tools and SDKs are supported?
+ChatGPT, Claude (`claude.ai`), Google Gemini, DeepSeek, Microsoft Copilot, Perplexity, HuggingFace Chat, and Mistral Le Chat, alongside Node.js/TypeScript CLI (`bin/promptshield.js`) and Python (`promptshield-defense`). Note: inspect from this repository rather than third-party unscoped npm packages.
 
 ---
 
