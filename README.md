@@ -17,9 +17,24 @@
 [Get Extension](https://github.com/RitualDev-Lab/PromptShield/releases/latest) • [CLI & TypeScript Quickstart](./examples/sanitize-prompt.ts) • [Python SDK](#2-python-sdk-pip-install-promptshield-defense) • [Architecture](#-architecture) • [Enterprise Fleet](#-enterprise-fleet-features-50k250k-acv-capabilities) • [Live Playground](https://ritualdev.in/promptshield/)
 
 ```bash
-# 1-command local scan (no cloud API keys, < 4ms client-side DLP)
-git clone https://github.com/RitualDev-Lab/PromptShield.git && cd PromptShield && node bin/promptshield.js check "AWS_KEY=AKIAIOSFODNN7EXAMPLE"
+# Zero-friction 30s quickstart via npx or pnpm dlx (no clone required, < 4ms local DLP)
+npx -y promptshield check "AWS_KEY=AKIAIOSFODNN7EXAMPLE"
+pnpm dlx promptshield demo
 ```
+
+<p align="center">
+  <img src="assets/demo.gif" alt="PromptShield Live Terminal Demo" width="820" />
+</p>
+
+> 7-second terminal demo (see [`assets/demo.tape`](assets/demo.tape)): intercepts AWS/DB secrets on the client CPU before leaving for ChatGPT, Claude, Gemini, or DeepSeek.
+
+### Hard Benchmarks: Before vs After
+
+| Security & Cost Metric | Without `PromptShield` | With `PromptShield` | Verified Gain |
+| :--- | :---: | :---: | :---: |
+| **Inline DLP Scan Latency** | Exposed plaintext API/DB secrets | **`< 4 ms` local regex + Shannon entropy (`H > 4.5`)** | **Zero perceptible typing lag** |
+| **Cloud Infrastructure Overhead** | Paid proxy / external SaaS logger | **`$0.00/mo` 100% browser & CLI execution** | **Zero third-party prompt egress** |
+| **PII & Credential Coverage** | Unchecked pastes across AI chatbots | **60+ secret signatures + Luhn/Verhoeff PII validators** | **Deterministic surrogate redaction** |
 
 </div>
 
