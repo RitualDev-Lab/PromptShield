@@ -18,8 +18,8 @@
 
 ```bash
 # Zero-friction 30s quickstart via npx or pnpm dlx (no clone required, < 4ms local DLP)
-npx -y promptshield check "AWS_KEY=AKIAIOSFODNN7EXAMPLE"
-pnpm dlx promptshield demo
+npx -y @ritualdev-lab/promptshield check "AWS_KEY=AKIAIOSFODNN7EXAMPLE"
+pnpm dlx @ritualdev-lab/promptshield demo
 ```
 
 <p align="center">
@@ -28,7 +28,7 @@ pnpm dlx promptshield demo
 
 > 7-second terminal demo (see [`assets/demo.tape`](assets/demo.tape)): intercepts AWS/DB secrets on the client CPU before leaving for ChatGPT, Claude, Gemini, or DeepSeek.
 
-### Hard Benchmarks: Before vs After
+## ⚖️ Comparison: Hard Benchmarks & Before vs After
 
 | Security & Cost Metric | Without `PromptShield` | With `PromptShield` | Verified Gain |
 | :--- | :---: | :---: | :---: |
