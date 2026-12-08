@@ -33,7 +33,7 @@ pnpm dlx @ritualdev-lab/promptshield demo
 | Security & Cost Metric | Without `PromptShield` | With `PromptShield` | Verified Gain |
 | :--- | :---: | :---: | :---: |
 | **Inline DLP Scan Latency** | Exposed plaintext API/DB secrets | **`< 4 ms` local regex + Shannon entropy (`H > 4.5`)** | **Zero perceptible typing lag** |
-| **Cloud Infrastructure Overhead** | Paid proxy / external SaaS logger | **`$0.00/mo` 100% browser & CLI execution** | **Zero third-party prompt egress** |
+| **Cloud Infrastructure Overhead** | Paid proxy / external SaaS logger | **`$0.00/mo` local browser & CLI execution** | **No third-party prompt egress** |
 | **PII & Credential Coverage** | Unchecked pastes across AI chatbots | **60+ secret signatures + Luhn/Verhoeff PII validators** | **Deterministic surrogate redaction** |
 
 </div>
@@ -53,7 +53,7 @@ Every day, engineers, analysts, and knowledge workers paste confidential company
 
 ## 🏛️ Architecture
 
-PromptShield operates on an air-gapped, zero-knowledge local architecture. Plaintext prompts **never** leave your browser.
+PromptShield operates on a local-first architecture. Plaintext prompts remain inside your browser or local CLI runtime unless you opt into external routing.
 
 ```mermaid
 flowchart TD
@@ -183,7 +183,7 @@ if (result.hasViolations) {
 | :--- | :---: | :---: | :---: |
 | **Deployment Model** | **Chrome MV3 Extension + Local CLI/SDK** | Python Backend Middleware | Hosted Cloud Security API |
 | **Inspection Latency** | **< 4 ms on Client CPU** | 40–250 ms (Model/NER inference) | Network RTT + API latency |
-| **Data Leaves Workstation?** | **Never (Zero-egress default)** | Runs on your server | Sent to vendor API (SaaS tier) |
+| **Data Leaves Workstation?** | **Local-first default (no external telemetry)** | Runs on your server | Sent to vendor API (SaaS tier) |
 | **Protects Employee Web Chats** | ✅ **ChatGPT, Claude, Gemini, DeepSeek** | ❌ API / App Backend Only | ❌ API / App Backend Only |
 | **Infrastructure Cost** | **$0/mo ($0 VPS)** | GPU / CPU Inference Servers | Per-request / Enterprise SaaS |
 
@@ -205,9 +205,9 @@ ChatGPT, Claude (`claude.ai`), Google Gemini, DeepSeek, Microsoft Copilot, Perpl
 | **Client-Side Secret Masking** | ✅ Basic Rules (<4ms) | ✅ Advanced Shannon Entropy + 120+ Redaction Signatures |
 | **Supported LLMs** | ChatGPT, Claude, Gemini | Full Fleet (ChatGPT, Claude, Gemini, DeepSeek, Copilot, Perplexity, Custom APIs) |
 | **Private Core Engine** | ❌ Pre-packaged | ✅ Direct Git Access to `PromptShield-Core` (Custom builds, ADMX, GPO) |
-| **Enterprise SIEM Integration** | ❌ Local Only | ✅ Live Forwarding to Datadog, Splunk, Graylog, AWS CloudWatch |
+| **Enterprise SIEM Integration** | ❌ Local Only | ✅ Opt-in Forwarding to Datadog, Splunk, Graylog, AWS CloudWatch |
 | **Central Admin Fleet Management** | ❌ Local Storage | ✅ Organization Policy Push & Central Webhook Relay |
-| **Automated Compliance Exports** | ❌ None | ✅ SOC2 Type II, HIPAA, PCI-DSS, ISO 27001 Audit Ready Reports |
+| **Audit Evidence Exports** | ❌ None | ✅ Technical control reports mapped to SOC 2 / HIPAA / PCI-DSS / ISO 27001 (not a certification) |
 | **Collaborator Git Access** | ❌ Public Repo | ✅ Instant GitHub Invite to `RitualDev-Lab/PromptShield-Core` |
 
 <div align="center">
