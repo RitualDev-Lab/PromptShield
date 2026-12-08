@@ -1,5 +1,5 @@
 {
-  "name": "@ritualdev-lab/promptshield",
+  "name": "@ritualdev-lab/promptshield-community-cli",
   "version": "0.1.3",
   "description": "In-browser AI Data Loss Prevention (DLP) & prompt firewall for ChatGPT, Claude, Gemini & DeepSeek.",
   "type": "module",
@@ -8,7 +8,8 @@
   },
   "scripts": {
     "demo": "node bin/promptshield.js scan examples",
-    "test": "node bin/promptshield.js check \"Explain Raft consensus\" && node bin/promptshield.js --version"
+    "test": "node bin/promptshield.js check \"Explain Raft consensus\" && node bin/promptshield.js --version",
+    "verify:canonical": "node scripts/verify-canonical-ownership.mjs"
   },
   "repository": {
     "type": "git",
@@ -37,5 +38,6 @@
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=20.0.0"
-  }
+  },
+  "private": true
 }
