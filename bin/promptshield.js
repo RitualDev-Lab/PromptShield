@@ -10,7 +10,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 
-const VERSION = '0.1.2';
+const VERSION = '0.1.3';
 
 function validateLuhn(numberStr) {
   const digits = numberStr.replace(/\D/g, '');
