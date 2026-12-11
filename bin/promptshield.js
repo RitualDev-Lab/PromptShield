@@ -50,6 +50,13 @@ const FALLBACK_PATTERNS = [
     name: 'Credit Card Number',
     regex: /\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|3(?:0[0-5]|[68][0-9])[0-9]{11}|6(?:011|5[0-9]{2})[0-9]{12})\b/,
     validator: validateLuhn
+  },
+  {
+    // Formatted card numbers (spaces/dashes) — the contiguous regex above
+    // misses these; the Luhn validator still guards false positives.
+    name: 'Credit Card Number',
+    regex: /\b(?:\d{4}[- ]){3}\d{4}\b/,
+    validator: validateLuhn
   }
 ];
 
