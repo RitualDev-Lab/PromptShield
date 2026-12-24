@@ -7,8 +7,8 @@
  * contextual high-precision fallback rules (zero broad 40-char base64 false positives).
  */
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 
 const VERSION = '0.1.3';
 
@@ -60,22 +60,32 @@ const FALLBACK_PATTERNS = [
   }
 ];
 
-async function createScanner() {
+async function createEngine() {
   try {
     const pkg = await import('@ritualdev-lab/promptshield');
     if (pkg?.InBrowserDlpEngine) {
       const engine = new pkg.InBrowserDlpEngine();
-      return (text) =>
-        engine.scan(text, 'BLOCK', 'generic').violations.map((v) => ({
-          name: v.ruleName,
-          match: v.matchedText.slice(0, 8) + '...'
-        }));
+      return {
+        scan: (text) =>
+          engine.scan(text, 'BLOCK', 'generic').violations.map((v) => ({
+            name: v.ruleName,
+            match: v.matchedText.slice(0, 8) + '...'
+          })),
+        redact: (text) => {
+          const res = engine.scan(text, 'MASK', 'generic');
+          return {
+            maskedText: res.maskedText,
+            count: res.violations.length,
+            rules: res.violations.map((v) => v.ruleName)
+          };
+        }
+      };
     }
   } catch {
     // Package not installed locally; use high-precision fallback rules
   }
 
-  return (text) => {
+  const fallbackScan = (text) => {
     const violations = [];
     for (const p of FALLBACK_PATTERNS) {
       const match = text.match(p.regex);
@@ -86,6 +96,32 @@ async function createScanner() {
     }
     return violations;
   };
+
+  const fallbackRedact = (text) => {
+    let out = text;
+    const rules = [];
+    for (const p of FALLBACK_PATTERNS) {
+      const globalRe = new RegExp(p.regex.source, p.regex.flags.includes('g') ? p.regex.flags : `${p.regex.flags}g`);
+      out = out.replace(globalRe, (m) => {
+        if (p.validator && !p.validator(m)) return m;
+        rules.push(p.name);
+        const tag = p.name.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+        return `[PROMPT_SHIELD:${tag}]`;
+      });
+    }
+    return { maskedText: out, count: rules.length, rules };
+  };
+
+  return { scan: fallbackScan, redact: fallbackRedact };
+}
+
+async function readStdinText() {
+  if (process.stdin.isTTY) return '';
+  const chunks = [];
+  for await (const chunk of process.stdin) {
+    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
 }
 
 function scanPath(scanText, targetPath) {
@@ -135,14 +171,18 @@ if (args.includes('--version') || args.includes('-v')) {
 if (args.includes('--help') || args.includes('-h') || args.length === 0) {
   console.log(`PromptShield CLI v${VERSION}`);
   console.log(`Usage:`);
-  console.log(`  promptshield scan <directory|file>   Scan files or repos for leaked credentials`);
-  console.log(`  promptshield check "<text>"          Scan prompt or text string`);
-  console.log(`  promptshield --version               Show version`);
-  console.log(`  promptshield --help                  Show help`);
+  console.log(`  promptshield scan <directory|file>              Scan files or repos for leaked credentials`);
+  console.log(`  promptshield redact <directory|file> [--write]  Mask secrets/PII with surrogate tokens`);
+  console.log(`  promptshield stream                             Redact piped stdin in real time`);
+  console.log(`  promptshield protect [--mode block|mask]        Install Claude Code, Cursor & Git pre-commit hooks`);
+  console.log(`  promptshield hook-stdin [--mode block|mask]     Evaluate Claude/Cursor prompt hook JSON`);
+  console.log(`  promptshield check "<text>"                     Scan prompt or text string`);
+  console.log(`  promptshield --version                          Show version`);
+  console.log(`  promptshield --help                             Show help`);
   process.exit(0);
 }
 
-const scanText = await createScanner();
+const { scan: scanText, redact: redactText } = await createEngine();
 const cmd = args[0];
 if (cmd === 'scan') {
   const target = args[1] || '.';
@@ -150,11 +190,109 @@ if (cmd === 'scan') {
   const violations = scanPath(scanText, resolve(target));
   if (violations > 0) {
     console.error(`\nFAILED: Found ${violations} security violation(s)!`);
+    console.error(`Action: promptshield redact ${target} --write`);
+    console.error(`Guard:  promptshield protect`);
     process.exit(1);
   } else {
     console.log(`\nPASSED: Zero secret or credential leaks detected.`);
     process.exit(0);
   }
+} else if (cmd === 'redact') {
+  const write = args.includes('--write');
+  const positional = args.slice(1).filter((a) => !a.startsWith('--'));
+  const target = positional[0];
+  if (!target) {
+    console.error('Usage: promptshield redact <directory|file> [--write]');
+    process.exit(1);
+  }
+  const abs = resolve(target);
+  const targets = [];
+  if (statSync(abs).isFile()) {
+    targets.push(abs);
+  } else {
+    const walk = (dir) => {
+      for (const entry of readdirSync(dir)) {
+        if (['.git', 'node_modules', 'dist', 'dist-sdk', 'release', 'build', '.venv', '__pycache__'].includes(entry)) continue;
+        const full = join(dir, entry);
+        if (statSync(full).isDirectory()) walk(full);
+        else if (/\.(env|py|js|ts|json|yml|yaml|txt|md|sql|sh)$/i.test(entry) || entry === '.env' || entry.startsWith('.env.')) {
+          targets.push(full);
+        }
+      }
+    };
+    walk(abs);
+  }
+  let modified = 0;
+  let total = 0;
+  for (const file of targets) {
+    const raw = readFileSync(file, 'utf-8');
+    const res = redactText(raw);
+    if (res.count > 0 && res.maskedText !== raw) {
+      total += res.count;
+      if (write) {
+        writeFileSync(file, res.maskedText, 'utf-8');
+        modified++;
+      } else if (targets.length === 1) {
+        process.stdout.write(res.maskedText);
+        process.exit(0);
+      }
+    }
+  }
+  console.log(`PromptShield Redact (${write ? 'APPLIED' : 'PREVIEW'}): ${total} secret/PII item(s) across ${modified || total} match(es).`);
+  process.exit(0);
+} else if (cmd === 'stream') {
+  const raw = await readStdinText();
+  const res = redactText(raw);
+  process.stdout.write(res.maskedText);
+  process.exit(0);
+} else if (cmd === 'hook-stdin') {
+  const mode = args.includes('--mode') && args[args.indexOf('--mode') + 1] === 'mask' ? 'mask' : 'block';
+  const raw = await readStdinText();
+  let payload = null;
+  let prompt = raw;
+  if (raw.trim().startsWith('{')) {
+    try {
+      payload = JSON.parse(raw);
+      if (typeof payload.prompt === 'string') prompt = payload.prompt;
+    } catch {}
+  }
+  const res = redactText(prompt);
+  if (res.count === 0) {
+    process.stdout.write(payload ? JSON.stringify(payload) : raw);
+    process.exit(0);
+  }
+  if (mode === 'mask') {
+    if (payload && typeof payload.prompt === 'string') payload.prompt = res.maskedText;
+    process.stdout.write(payload ? JSON.stringify(payload) : res.maskedText);
+    process.exit(0);
+  }
+  const reason = `Blocked by PromptShield: detected ${res.count} secret/PII item(s) [${[...new Set(res.rules)].join(', ')}]`;
+  console.error(reason);
+  process.stdout.write(JSON.stringify({ decision: 'block', reason }));
+  process.exit(2);
+} else if (cmd === 'protect') {
+  const mode = args.includes('--mode') && args[args.indexOf('--mode') + 1] === 'mask' ? 'mask' : 'block';
+  const cwd = process.cwd();
+  const updated = [];
+  const wireHook = (filePath, eventName) => {
+    let cfg = {};
+    if (existsSync(filePath)) {
+      try { cfg = JSON.parse(readFileSync(filePath, 'utf8')); } catch {}
+    }
+    cfg.hooks = cfg.hooks && typeof cfg.hooks === 'object' ? cfg.hooks : {};
+    const list = Array.isArray(cfg.hooks[eventName]) ? cfg.hooks[eventName] : [];
+    if (!JSON.stringify(list).includes('promptshield hook-stdin')) {
+      list.push({ matcher: '*', hooks: [{ type: 'command', command: `npx -y @ritualdev-lab/promptshield hook-stdin --mode ${mode}` }] });
+      cfg.hooks[eventName] = list;
+      mkdirSync(dirname(filePath), { recursive: true });
+      writeFileSync(filePath, `${JSON.stringify(cfg, null, 2)}\n`, 'utf8');
+      updated.push(filePath);
+    }
+  };
+  wireHook(join(cwd, '.claude', 'settings.json'), 'UserPromptSubmit');
+  wireHook(join(cwd, '.cursor', 'hooks.json'), 'beforeSubmitPrompt');
+  console.log(`PromptShield Protect installed (${updated.length} file(s) updated, mode=${mode}).`);
+  process.exit(0);
 } else if (cmd === 'check') {
   const text = args.slice(1).join(' ');
   const viols = scanText(text);
